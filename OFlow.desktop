@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OFlow
+GenericName=Network Flow / Connection Session Analyzer
+Comment=Network flow / connection analyzer — /proc/net & ss flow table, process↔socket map, anomaly heuristics, baseline diff, PCAP-lite stats, watch mode and TXT/CSV/JSON export
+Exec=x-terminal-emulator -e bash -c "OFlow; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=OForensics;
+Keywords=OFlow;owlsec;network;flows;connections;netstat;ss;proc;anomaly;
+StartupNotify=true

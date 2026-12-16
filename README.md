@@ -1,90 +1,96 @@
-# 🦉 OFlow
+<h1 align="center">🦉 OFlow</h1>
+
+<p align="center"><b>Network Flow / Connection Session Analyzer</b><br/>
+/proc/net &amp; ss flow table · process↔socket map · anomaly heuristics · baseline diff · PCAP-lite</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-ONetwork-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-1.0.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OFlow** — Network Flow / Connection Session Analyzer
+<p align="center">
+  <a href="https://github.com/owlsecx/OFlow/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED USE ONLY.** A read-only connection analyzer for hosts you administer.
 
 ## 📌 Overview
 
-OFlow — Network Flow / Connection Session Analyzer. It provides ingest from /proc/net/{tcp,tcp6,udp,udp6,raw}, `ss -antup`, `netstat -antup` or a saved text dump (format auto-detected: ss / netstat / proc table). Operators can export results (including machine-readable formats) and gate CI with severity thresholds where supported.
+> 🔓 Fully open source (GNU GPL-3.0) · pure Python standard library · no runtime dependencies.
 
----
+OFlow builds a flow / connection-session table from the live host — reading
+`/proc/net/{tcp,tcp6,udp,udp6}` directly, or parsing `ss` / `netstat` output —
+and maps each socket to its owning process by walking `/proc/<pid>/fd` for
+`socket:[inode]`. It classifies flows (listening, established, outbound),
+applies anomaly heuristics (beaconing, fan-out, rare ports, unexpected
+listeners), supports a saved baseline with drift diff, a PCAP-lite mode that
+summarises `tcpdump -nn` text or a `.pcap` via tcpdump (no sniffing of its own),
+offline geo/ASN address classification, filtering and sorting, a watch mode, and
+TXT / CSV / JSON export. It can also re-analyse a saved dump offline (`--file`).
+
+## 💭 Why I built this
+
+`ss -tp` and `netstat` give you a wall of sockets with no sense of what's normal.
+I wanted a tool that turns the live connection table into named flows tied to
+their processes, flags the suspicious ones (a process beaconing to one host, a
+surprise listener, traffic to a rare port), and can diff against a baseline so
+"what's new since yesterday" is one command — all read-only, standard library.
 
 ## ✨ Features
 
-- Ingest from /proc/net/{tcp,tcp6,udp,udp6,raw}, `ss -antup`, `netstat -antup` or a saved text dump (format auto-detected: ss / netstat / proc table)
-- Unified flow records — proto, local/remote address, ports, state, inode, uid, pid, process, cmdline
-- Flow table — sort / filter by state, port, process, remote IP, listening vs established views
-- Offline Geo/ASN stub — private / public / loopback / link-local / CGNAT / multicast / bogon classes, well-known service map, optional local JSON enrichment file (CIDR → label / ASN / country)
-- Anomaly heuristics — fan-in / fan-out to one remote, rare high-port listeners, wildcard listeners, long- lived odd sessions, reverse-shell heuristics, spike-vs-baseline, half-open SYN floods
-- Baseline snapshots + diff (new listeners, new remotes, new processes, vanished services)
+- **Sources** — `/proc/net` direct, `ss`, `netstat`, or a saved dump (`--file`)
+- **Process ↔ socket** map via `/proc/<pid>/fd` → `socket:[inode]`
+- **Classification** — listening / established / outbound, service naming
+- **Anomaly heuristics** — beaconing, fan-out, rare ports, listening exposure
+- **Baseline + diff** with `--fail-on-drift`
+- **PCAP-lite** — summarise `tcpdump -nn` text (`--tcpdump-text`) or a `.pcap` (`--pcap`)
+- **Offline geo / ASN** address classification
+- **Filter / sort**, **watch** mode (repeated snapshots)
+- **Exports** — TXT / CSV / JSON, `--fail-on` CI gate
+- Interactive menu-driven TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OFlow.git
+cd OFlow
+pip install .          # installs the `OFlow` command
+# or: python3 -m oflow
+```
 
 ## 🚀 Usage
 
 ```bash
-./OFlow                                     # interactive menu
-./OFlow --file sample.txt
-./OFlow --help
+OFlow                                    # interactive menu
+OFlow --proc                             # flow table from /proc/net
+OFlow --ss --procmap                     # via ss, with process mapping
+OFlow --anomalies --classify-remotes     # heuristics + geo/ASN
+OFlow --baseline save | --diff NAME --fail-on-drift
+OFlow --file saved_ss.txt --format ss --json
+OFlow --tcpdump-text capture.txt | --pcap capture.pcap
+OFlow --watch 5 --iterations 10
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oflow/`): `identity_constants`, `colour_design_system`,
+`banner`, `ui_primitives`, `config`, `save_clipboard`, `flow_model`,
+`procnet_parser`, `process_socket`, `ss_netstat`, `collectors`, `geo_asn`,
+`anomaly`, `baseline_diff`, `pcap_lite`, `filter_sort`, `rendering`, `exports`,
+`interactive_modules`, `settings_help_about`, `main_menu`,
+`cli_non_interactive_mode` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OFlow --help   # watch every network call
-firejail --net=none ./OFlow --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

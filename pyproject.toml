@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oflow"
+version = "1.0"
+description = "Network flow / connection session analyzer — builds a flow table from /proc/net and ss/netstat, maps each socket to its owning process, classifies flows, applies anomaly heuristics (beaconing, fan-out, rare ports, listening exposure), supports baseline/diff, a PCAP-lite text-statistics mode, offline geo/ASN classification, a watch mode and TXT/CSV/JSON export"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0" }
+authors = [{ name = "khaled.s.haddad" }]
+keywords = ["network", "flows", "connections", "netstat", "ss", "proc", "anomaly", "owlsec"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: System :: Networking :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://owlsec.org"
+
+[project.scripts]
+OFlow = "oflow.entry_point:main"
+
+[tool.setuptools]
+packages = ["oflow"]

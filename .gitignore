@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# OFlow runtime config / baselines (written under ~/OFlow)
+/OFlow/
+
+# compiled binary
+OFlow
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
