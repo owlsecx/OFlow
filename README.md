@@ -19,7 +19,7 @@
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY.** A read-only connection analyzer for hosts you administer.
+> ⚠️ **AUTHORISED USE ONLY** — A read-only connection analyzer for hosts you administer. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -55,6 +55,13 @@ surprise listener, traffic to a rare port), and can diff against a baseline so
 - **Filter / sort**, **watch** mode (repeated snapshots)
 - **Exports** — TXT / CSV / JSON, `--fail-on` CI gate
 - Interactive menu-driven TUI and a full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
+- System tools: `ss` or `netstat`; `tcpdump` (optional, for capture)
 
 ## 📥 Install
 
