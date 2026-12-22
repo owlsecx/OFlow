@@ -4,12 +4,16 @@ from collections import Counter, defaultdict
 from typing import Any, Dict, List, Optional, Tuple
 import os
 import re
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 from .colour_design_system import C
 from .config import CONFIG
 from .flow_model import Flow
 from .geo_asn import ENRICH, _BIND_TOOLS, _INTERPRETERS, _SERVICES, _SHELL_NAMES, _SUSPICIOUS_PORTS, classify_ip, service_name
 from .ui_primitives import fmt_duration, shorten
+
+if _TYPE_CHECKING:
+    from .collectors import Snapshot
 
 # ═══════════════════════════════════════════════════════════════
 # ANOMALY HEURISTICS
