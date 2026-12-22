@@ -8,7 +8,7 @@ version = "1.0"
 description = "Network flow / connection session analyzer — builds a flow table from /proc/net and ss/netstat, maps each socket to its owning process, classifies flows, applies anomaly heuristics (beaconing, fan-out, rare ports, listening exposure), supports baseline/diff, a PCAP-lite text-statistics mode, offline geo/ASN classification, a watch mode and TXT/CSV/JSON export"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["network", "flows", "connections", "netstat", "ss", "proc", "anomaly", "owlsec"]
 classifiers = [
