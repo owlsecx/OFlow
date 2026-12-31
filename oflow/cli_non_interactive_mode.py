@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from .html_report import diff_to_html
+from .html_report import flows_to_html
 from pathlib import Path
 from typing import List, Optional
 import argparse
@@ -102,7 +104,8 @@ def build_parser() -> argparse.ArgumentParser:
     out = p.add_argument_group("output")
     out.add_argument("--json", action="store_true", help="JSON output")
     out.add_argument("--csv", action="store_true", help="CSV output")
-    out.add_argument("-o", "--output", metavar="FILE", help="write output to file")
+    out.add_argument("--html", action="store_true", help="HTML page (flows, anomalies or --diff)")
+    out.add_argument("-o", "--output", metavar="FILE", help="write output to file (.json, .csv and .html set the format)")
     out.add_argument("--no-color", action="store_true", help="disable ANSI colours")
     out.add_argument("-V", "--version", action="version",
                      version=f"OFlow {__version__} — {__edition__} | {__author__} | {__website__}")
@@ -131,7 +134,11 @@ def _cli_snapshot(args: argparse.Namespace) -> Snapshot:
 def cli_main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.no_color or args.json or args.csv or args.output:
+    ending = Path(args.output).suffix.lower() if args.output else ""
+    args.json = args.json or (ending == ".json" and not args.csv)
+    args.csv = args.csv or (ending == ".csv" and not args.json)
+    html = args.html or (ending in (".html", ".htm") and not args.json and not args.csv)
+    if args.no_color or html or args.json or args.csv or args.output:
         set_no_color(True)
     if args.enrich:
         if not ENRICH.load(args.enrich):
@@ -195,7 +202,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
             print("[ERROR] cannot write baseline", file=sys.stderr)
             return 1
         print(f"[+] baseline saved {p} ({len(snap.flows)} flows)", file=sys.stderr)
-        if not (args.json or args.csv or args.anomalies or args.stats):
+        if not (args.json or args.csv or html or args.anomalies or args.stats):
             return 0
 
     if args.diff:
@@ -205,7 +212,7 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
             return 2
         d = diff_snapshots(base, snap)
         rc = _emit(json.dumps(diff_to_dict(d), indent=2, default=str) if args.json
-                   else diff_to_text(d), args.output)
+                   else diff_to_html(d, diff_is_clean(d)) if html else diff_to_text(d), args.output)
         if rc:
             return rc
         return 3 if args.fail_on_drift and not diff_is_clean(d) else 0
@@ -246,6 +253,8 @@ def cli_main(argv: Optional[List[str]] = None) -> int:
         rc = _emit(flows_to_json(snap, flows, findings), args.output)
     elif args.csv:
         rc = _emit(flows_to_csv(flows), args.output)
+    elif html:
+        rc = _emit(flows_to_html(snap, flows, findings), args.output)
     elif args.output:
         rc = _emit(flows_to_txt(snap, flows, findings), args.output)
     else:

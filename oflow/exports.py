@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .html_report import flows_to_html
 from typing import List, Optional
 import csv
 import io
@@ -84,16 +85,18 @@ def export_payload(fmt: str, snap: Snapshot, flows: Optional[List[Flow]] = None,
         return flows_to_csv(snap.flows if flows is None else flows)
     if fmt == "json":
         return flows_to_json(snap, flows, findings)
+    if fmt == "html":
+        return flows_to_html(snap, flows, findings)
     return flows_to_txt(snap, flows, findings)
 
 def offer_export(snap: Snapshot, flows: Optional[List[Flow]] = None,
                  findings: Optional[List[Finding]] = None, stem: str = "oflow") -> None:
     print()
-    ch = ask("Export format [t]xt / [c]sv / [j]son / Enter to skip").lower()
+    ch = ask("Export format [t]xt / [c]sv / [j]son / [h]tml / Enter to skip").lower()
     if not ch:
         return
     fmt = {"t": "txt", "txt": "txt", "c": "csv", "csv": "csv", "j": "json",
-           "json": "json"}.get(ch)
+           "json": "json", "h": "html", "html": "html"}.get(ch)
     if not fmt:
         err("Unknown format."); return
     payload = export_payload(fmt, snap, flows, findings)
